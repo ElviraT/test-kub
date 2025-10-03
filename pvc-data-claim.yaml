@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-claim
+spec:
+  # Define los modos de acceso que requiere este PVC.
+  # ReadWriteOnce (RWO): Permite que el volumen sea montado como lectura/escritura por un único nodo.
+  accessModes:
+    - ReadWriteOnce
+  
+  # Define los recursos de almacenamiento que se solicitan.
+  resources:
+    requests:
+      storage: 2Gi # Solicita 2 Gigabytes de almacenamiento.
+
+  # Opcional: Si tu cluster tiene múltiples StorageClasses, puedes especificar una aquí.
+  # storageClassName: standard

@@ -1,0 +1,22 @@
+[build]
+  # Directorio que contiene los archivos estáticos
+  publish = "."
+  # Comando para construir (no necesario para archivos estáticos)
+  command = ""
+
+# Redirecciones para SPA (Single Page Application)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Configuración de encabezados para archivos estáticos
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+  ## more info on configuring this file: https://ntl.fyi/file-based-build-config

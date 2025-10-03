@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <title>Sistema de Estudio Kubernetes (Flashcards)</title>
+        <style>
+            body {
+                font-family: Arial, sans-serif;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                background-color: #f4f4f9;
+                padding: 20px;
+            }
+            .flashcard-container {
+                width: 90%;
+                max-width: 600px;
+                margin-bottom: 20px;
+            }
+            .flashcard {
+                background-color: #ffffff;
+                border: 2px solid #007bff;
+                border-radius: 10px;
+                padding: 30px;
+                min-height: 150px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                transition: transform 0.5s;
+                cursor: pointer;
+            }
+            .card-face {
+                font-size: 1.5em;
+                font-weight: bold;
+            }
+            .hidden {
+                display: none;
+            }
+            .controls {
+                margin-top: 20px;
+                display: flex;
+                gap: 15px;
+            }
+            .btn {
+                padding: 10px 20px;
+                font-size: 1em;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                color: white;
+                transition: background-color 0.3s;
+            }
+            #showAnswerBtn {
+                background-color: #28a745;
+            }
+            #nextBtn {
+                background-color: #007bff;
+            }
+            #status {
+                margin-top: 20px;
+                font-size: 1.1em;
+                font-weight: bold;
+            }
+            .score-btn {
+                padding: 8px 15px;
+                font-size: 0.9em;
+                margin: 5px;
+                border-radius: 5px;
+                cursor: pointer;
+                color: white;
+            }
+            #hardBtn {
+                background-color: #dc3545;
+            }
+            #mediumBtn {
+                background-color: #ffc107;
+                color: #343a40;
+            }
+            #easyBtn {
+                background-color: #28a745;
+            }
+            .footer {
+                margin-top: 30px;
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+
+        <h2>Estudio para Certificación Kubernetes</h2>
+        <div id="status">Tarjeta 1 de 25</div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" id="card">
+                <div class="card-face" id="front"></div>
+                <div class="card-face hidden" id="back"></div>
+            </div>
+        </div>
+
+        <div class="controls" id="actionControls">
+            <button class="btn" id="showAnswerBtn">Mostrar Respuesta</button>
+        </div>
+
+        <div class="controls hidden" id="ratingControls">
+            <p>¿Qué tan fácil fue recordar la respuesta?</p>
+            <button class="score-btn" id="hardBtn">😥 Difícil</button>
+            <button class="score-btn" id="mediumBtn">😐 Casi</button>
+            <button class="score-btn" id="easyBtn">😀 Fácil</button>
+        </div>
+
+        <div class="footer">
+            <div id="examButtonContainer" style="display: none; margin: 20px 0;">
+                <button id="startExamBtn" style="background-color: #dc3545; color: white; border: none; padding: 12px 25px; border-radius: 5px; font-size: 1.1em; cursor: pointer; transition: background-color 0.3s;" onmouseover="this.style.backgroundColor='#c82333'" onmouseout="this.style.backgroundColor='#dc3545'">
+                    🚀 Iniciar Examen Práctico
+                </button>
+            </div>
+            <p>¡Completa las tarjetas para habilitar el examen práctico!</p>
+        </div>
+
+        <script>
+            // 2. Base de Datos de Tarjetas (Tarjetas proporcionadas)
+            const flashcards = [
+                {
+                    "front": "Comando para cambiar el contexto de kubectl al cluster dev-cluster.",
+                    "back": "kubectl config use-context dev-cluster"
+                },
+                {
+                    "front": "La razón más común por la que un Pod se queda en estado Pending.",
+                    "back": "El Scheduler no puede encontrar un nodo adecuado, generalmente por falta de recursos (CPU/Memoria) o por Taints en los nodos."
+                },
+                {
+                    "front": "Tipo de Service para exponer una aplicación en un puerto fijo y conocido en cada nodo del cluster.",
+                    "back": "NodePort"
+                },
+                {
+                    "front": "Modo de acceso de PersistentVolume (accessMode) que permite la lectura/escritura por parte de un único nodo.",
+                    "back": "ReadWriteOnce (RWO)"
+                }, {
+                    "front": "Comando imperativo para cambiar las réplicas de un Deployment llamado app a 5.",
+                    "back": "kubectl scale deployment app --replicas=5"
+                }, {
+                    "front": "Objeto RBAC para vincular un Role con un usuario o ServiceAccount dentro de un namespace específico.",
+                    "back": "RoleBinding"
+                }, {
+                    "front": "Comando para ver la salida STDOUT/STDERR de un contenedor que está fallando.",
+                    "back": "kubectl logs <nombre-pod>"
+                }, {
+                    "front": "Formato de FQDN para un Service llamado api en el namespace backend.",
+                    "back": "api.backend.svc.cluster.local"
+                }, {
+                    "front": "Herramienta de línea de comandos para realizar una instantánea (snapshot) de la base de datos de etcd.",
+                    "back": "etcdctl"
+                }, {
+                    "front": "Objeto que limita los recursos agregados (CPU, Memoria, número de Pods) que pueden consumirse en un namespace.",
+                    "back": "ResourceQuota"
+                }, {
+                    "front": "Comando para ver los eventos, el estado y el Node de un Pod.",
+                    "back": "kubectl describe pod <nombre>"
+                }, {
+                    "front": "El accessMode que permite que múltiples nodos puedan leer y escribir simultáneamente en el volumen.",
+                    "back": "ReadWriteMany (RWX)"
+                }, {
+                    "front": "Objeto RBAC para permisos a nivel de cluster (ej. listar Nodes).",
+                    "back": "ClusterRole"
+                }, {
+                    "front": "Principal diferencia funcional entre Role y ClusterRole.",
+                    "back": "El Role se limita a un namespace; el ClusterRole se aplica a todo el cluster."
+                }, {
+                    "front": "Objeto que establece límites máximos predeterminados de recursos para Pods individuales dentro de un namespace.",
+                    "back": "LimitRange"
+                }, {
+                    "front": "Objeto de Kubernetes utilizado para gestionar el acceso HTTP/HTTPS externo basado en reglas de path o hostname.",
+                    "back": "Ingress"
+                }, {
+                    "front": "Nombre del componente que almacena el estado del cluster de Kubernetes (la fuente de verdad).",
+                    "back": "etcd"
+                }, {
+                    "front": "Propósito de un PersistentVolume (PV).",
+                    "back": "Representar un volumen de almacenamiento físico o de red aprovisionado por el administrador."
+                }, {
+                    "front": "Propósito de un ServiceAccount.",
+                    "back": "Proporcionar una identidad para los procesos que se ejecutan dentro de un Pod para autenticarse con la API de Kubernetes."
+                }, {
+                    "front": "Estado de un Pod que indica que el contenedor se inició pero falló y se está reiniciando repetidamente.",
+                    "back": "CrashLoopBackOff"
+                }, {
+                    "front": "Función de CoreDNS en un cluster de Kubernetes.",
+                    "back": "Proporcionar la resolución de nombres DNS para los Services y Pods dentro del cluster."
+                }, {
+                    "front": "Comando para revisar el estado del servicio kubelet en un nodo Worker (asumiendo systemd).",
+                    "back": "systemctl status kubelet"
+                }, {
+                    "front": "Componente del Control Plane responsable de asignar Pods a los Nodes.",
+                    "back": "kube-scheduler"
+                }, {
+                    "front": "Mecanismo para evitar que los Pods sean programados en un Node a menos que el Pod tenga una Toleration compatible.",
+                    "back": "Taints y Tolerations"
+                }, {
+                    "front": "Objeto que une un PV a un Pod a través de un PersistentVolumeClaim (PVC).",
+                    "back": "PersistentVolumeClaim (PVC)"
+                }
+            ];
+
+            let currentCardIndex = 0;
+            let cardsToReview = []; // Implementación simple de repetición: Tarjetas 'Difícil' se revisan al final.
+
+            const frontElement = document.getElementById('front');
+            const backElement = document.getElementById('back');
+            const showAnswerBtn = document.getElementById('showAnswerBtn');
+            const actionControls = document.getElementById('actionControls');
+            const ratingControls = document.getElementById('ratingControls');
+            const statusElement = document.getElementById('status');
+            const hardBtn = document.getElementById('hardBtn');
+            const mediumBtn = document.getElementById('mediumBtn');
+            const easyBtn = document.getElementById('easyBtn');
+            const totalCards = flashcards.length;
+
+            // Mostrar u ocultar el botón de examen
+            function updateExamButtonVisibility() {
+                const examButtonContainer = document.getElementById('examButtonContainer');
+                // Mostrar el botón cuando no hay más tarjetas por revisar
+                const allCardsCompleted = currentCardIndex >= flashcards.length;
+                examButtonContainer.style.display = allCardsCompleted ? 'block' : 'none';
+                
+                // Si se completaron todas las tarjetas, ocultar los controles de calificación
+                if (allCardsCompleted) {
+                    actionControls.classList.add('hidden');
+                    ratingControls.classList.add('hidden');
+                }
+            }
+
+            // Función para mostrar la tarjeta actual
+            function showCard() {
+                // Verificar si se completaron todas las tarjetas
+                if (currentCardIndex >= flashcards.length) {
+                    if (cardsToReview.length > 0) {
+                        // Si hay tarjetas difíciles, mostrarlas
+                        flashcards.splice(0, flashcards.length, ...cardsToReview);
+                        cardsToReview = [];
+                        currentCardIndex = 0;
+                        alert('¡Excelente! Ahora repasemos las tarjetas que marcaste como "Difíciles".');
+                        showCard();
+                        return;
+                    } else {
+                        // No hay más tarjetas por revisar
+                        frontElement.textContent = "¡Felicidades! 🎉";
+                        backElement.textContent = "Has completado todas las tarjetas de estudio. ¡Ahora puedes realizar el examen práctico!";
+                        backElement.classList.remove('hidden');
+                        actionControls.classList.add('hidden');
+                        ratingControls.classList.add('hidden');
+                        updateExamButtonVisibility();
+                        return;
+                    }
+                }
+
+                // Mostrar la tarjeta actual
+                const card = flashcards[currentCardIndex];
+                frontElement.textContent = card.front;
+                backElement.textContent = card.back;
+                backElement.classList.add('hidden');
+                actionControls.classList.remove('hidden');
+                ratingControls.classList.add('hidden');
+                
+                // Actualizar el contador de tarjetas
+                statusElement.textContent = `Tarjeta ${currentCardIndex + 1} de ${flashcards.length}`;
+                
+                // Actualizar visibilidad del botón de examen
+                updateExamButtonVisibility();
+            }
+
+            // Función para manejar la respuesta del usuario (rating)
+            function handleRating(rating) {
+                if (rating === 'hard') { // Implementación simple de repetición: mueve la tarjeta a la pila de repaso
+                    cardsToReview.push(flashcards[currentCardIndex]);
+                }
+                // Las tarjetas 'Medium' y 'Easy' se consideran completadas por ahora.
+
+                currentCardIndex++;
+                showCard();
+                updateExamButtonVisibility(); // Actualizar visibilidad del botón después de cada calificación
+            }
+
+            // Event Listeners
+            showAnswerBtn.addEventListener('click', () => {
+                backElement.classList.remove('hidden');
+                actionControls.classList.add('hidden');
+                ratingControls.classList.remove('hidden');
+            });
+
+            hardBtn.addEventListener('click', () => handleRating('hard'));
+            mediumBtn.addEventListener('click', () => handleRating('medium'));
+            easyBtn.addEventListener('click', () => handleRating('easy'));
+
+            // Iniciar el sistema
+            showCard();
+            updateExamButtonVisibility();
+
+            // Event Listener para el botón de iniciar examen
+            document.getElementById('startExamBtn').addEventListener('click', function() {
+                if (confirm('¿Estás listo para comenzar el examen práctico?\n\nEl examen se abrirá en una nueva ventana de terminal.\n\nAsegúrate de tener los permisos necesarios para ejecutar scripts.')) {
+                    // Usar fetch para ejecutar el script
+                    fetch('/run-exam', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('El examen se está iniciando en una nueva ventana de terminal.');
+                        } else {
+                            alert('Error al iniciar el examen: ' + data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error al iniciar el examen. Por favor, verifica la consola para más detalles.');
+                    });
+                }
+            });
+        </script>
+    </body>
+</html>

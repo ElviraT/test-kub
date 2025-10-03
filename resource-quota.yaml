@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-quota
+  # Importante: Este objeto ResourceQuota debe estar en el namespace que quieres limitar.
+  namespace: prod 
+spec:
+  hard:
+    # Límite para el número total de Pods en el namespace 'prod'
+    pods: "10" 
+    
+    # Límite para la solicitud total de CPU (2 cores)
+    # 2 cores se especifica como "2" o "2000m" (2000 milicores)
+    requests.cpu: "2" 
+    
+    # Nota: También puedes añadir límites de memoria, peticiones de almacenamiento, etc.
+    # Por ejemplo, para 4 Gi de memoria: requests.memory: "4Gi"

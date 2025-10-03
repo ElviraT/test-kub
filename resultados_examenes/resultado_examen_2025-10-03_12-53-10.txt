@@ -1,0 +1,26 @@
+=== RESULTADO DEL EXAMEN PRÁCTICO DE KUBERNETES ===
+Fecha y hora: 2025-10-03 12:53:10
+Tiempo transcurrido: 13 segundos
+
+📊 PUNTUACIÓN FINAL: 0 / 25 (0%)
+
+📝 DETALLE DE PUNTUACIÓN:
+1. Configuración y Despliegue: 0/3 puntos
+2. Exponer Aplicación: 0/4 puntos
+3. Escalado y Logs: 0/4 puntos
+4. Persistencia de Datos: 0/4 puntos
+5. Gestión de Recursos: 0/5 puntos
+6. Limpieza: 0/5 puntos
+
+📌 RETROALIMENTACIÓN:
+📚 Necesitas más práctica. Te recomendamos repasar los conceptos fundamentales.
+
+🔍 SUGERENCIAS:
+- Practica la creación de Deployments y la configuración de réplicas
+- Repasa la creación de Services y cómo exponer aplicaciones
+- Practica el escalado de aplicaciones y el análisis de logs
+- Revisa cómo crear y montar volúmenes persistentes
+- Estudia cómo configurar límites de recursos y cuotas
+- Practica la limpieza de recursos en Kubernetes
+
+🏆 ¡Sigue practicando y mejorando tus habilidades en Kubernetes!
